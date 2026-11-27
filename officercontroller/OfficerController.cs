@@ -5,9 +5,9 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using AgriConnect.OfficerService.Models;
-using System.Configuration; // Web.config කියවීමට
+using System.Configuration; 
 using System.Data.SqlClient;
-using BCrypt.Net;//BCrypt
+using BCrypt.Net;
 using AgriConnect.Common;//  
 
 namespace AgriConnect.OfficerService.Controllers
@@ -32,7 +32,7 @@ namespace AgriConnect.OfficerService.Controllers
             string dbOfficerName = string.Empty;
             bool userExists = false;
 
-            // Database එකෙන් Officers Table එකෙන් Password සහ Status එක එකම Query එකකින් ලබා ගැනීම
+           
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 string query = "SELECT OfficerID, FullName, Password, Status FROM Officers WHERE Email = @Email";
@@ -55,13 +55,13 @@ namespace AgriConnect.OfficerService.Controllers
 
             if (userExists)
             {
-                // 1. Account එක Suspend කර ඇත්දැයි පරීක්ෂා කිරීම
+                
                 if (dbStatus != "Active")
                 {
                     return Content(HttpStatusCode.Forbidden, new { success = false, message = "Your account is suspended." });
                 }
 
-                // 2. BCrypt Verify කිරීම (පරණ Plain-text passwords සඳහා Crash වීම වැළැක්වීමට Try-Catch සමඟ)
+              
                 bool isPasswordValid = false;
                 try
                 {
@@ -69,7 +69,7 @@ namespace AgriConnect.OfficerService.Controllers
                 }
                 catch
                 {
-                    // පරණ Test data වල plain-text password තිබුණොත් මෙලෙස සසඳනු ලැබේ
+                    
                     isPasswordValid = (credentials.Password == dbHashedPassword);
                 }
 
@@ -126,10 +126,10 @@ namespace AgriConnect.OfficerService.Controllers
                 officerModel.OfficerID = "O-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper();
             }
 
-            // 1. Password එක BCrypt භාවිතයෙන් Hash කිරීම
+          
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(officerModel.Password);
 
-            // Database එකට Officer Save කිරීම
+         
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 string query = "INSERT INTO Officers (OfficerID, FullName, Email, Password, Phone, Status) " +
@@ -155,7 +155,7 @@ namespace AgriConnect.OfficerService.Controllers
                 cmd.ExecuteNonQuery();
             }
 
-            officerModel.Password = null; // Security එක සඳහා Response එකේ password එක යැවීම වැළැක්වීම
+            officerModel.Password = null; 
             return Ok(new
             {
                 success = true,
@@ -164,7 +164,7 @@ namespace AgriConnect.OfficerService.Controllers
             });
         }
 
-        // 2. Get Pending Requests (Database එකෙන් ලබා ගැනීම - SupplyRequests Table එකට යාවත්කාලීන කරන ලදී)
+       
         [HttpGet]
         [Route("pending-requests")]
         public IHttpActionResult GetPendingRequests()
@@ -191,11 +191,11 @@ namespace AgriConnect.OfficerService.Controllers
                 }
             }
 
-            // Database එකේ දත්ත නැත්නම් හිස් ලැයිස්තුවක් පමණක් ලබා දීම (Sample data ඉවත් කර ඇත)
+            
             return Ok(pendingRequests);
         }
 
-        // 3. Approve Request (Database UPDATE - SupplyRequests Table එකට යාවත්කාලීන කරන ලදී) - Updated with rows check & dynamic officer ID
+    
         [HttpPut]
         [Route("approve-request/{requestId}/{officerId}")]
         public IHttpActionResult ApproveRequest(string requestId, string officerId)
@@ -218,7 +218,7 @@ namespace AgriConnect.OfficerService.Controllers
                     rows = cmd.ExecuteNonQuery();
                 }
 
-                // rows > 0 නම් පමණක් SystemLogs වලට ලොග් කිරීම
+               
                 if (rows > 0)
                 {
                     string logQuery = "INSERT INTO SystemLogs (UserID, Action, Description) VALUES (@UserID, @Action, @Description)";
@@ -247,7 +247,7 @@ namespace AgriConnect.OfficerService.Controllers
                 message = $"Supply Request ID {requestId} has been approved by the Agricultural Officer successfully!"
             });
         }
-        // 3b. Reject Request (Database UPDATE - SupplyRequests Table)
+     
         [HttpPut]
         [Route("reject-request/{requestId}/{officerId}")]
         public IHttpActionResult RejectRequest(string requestId, string officerId)
@@ -299,7 +299,7 @@ namespace AgriConnect.OfficerService.Controllers
             });
         }
 
-        // 4. Add Inspection Report (Database INSERT)
+     
         [HttpPost]
         [Route("add-report")]
         public IHttpActionResult AddInspectionReport([FromBody] dynamic reportData)
@@ -392,7 +392,7 @@ namespace AgriConnect.OfficerService.Controllers
                 }
             }
 
-            // දත්ත නොමැති නම් pendingQuotations ලැයිස්තුව හිස්ව තබා යැවීම (Sample data ඉවත් කර ඇත)
+          
             return Ok(new
             {
                 success = true,
@@ -401,8 +401,7 @@ namespace AgriConnect.OfficerService.Controllers
             });
         }
 
-        // 7. Quotation Approve (Database UPDATE) - Updated with status check, rows check, and dynamic officer ID
-        [HttpPut]
+     
         [Route("approve-quotation/{quotationId}/{officerId}")]
         public IHttpActionResult ApproveQuotation(string quotationId, string officerId)
         {
@@ -416,7 +415,7 @@ namespace AgriConnect.OfficerService.Controllers
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 conn.Open();
-                // Status = 'Pending Officer Approval' මඟින් Accepted by Farmer වැනි ස්ටේටස් ඕවර්රයිට් වීම වළක්වයි
+               
                 string query = "UPDATE SupplierQuotations SET Status = 'Approved by Officer' WHERE QuotationID = @QuotationID AND Status = 'Pending Officer Approval'";
 
                 using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -425,7 +424,7 @@ namespace AgriConnect.OfficerService.Controllers
                     rows = cmd.ExecuteNonQuery();
                 }
 
-                // rows > 0 නම් පමණක් SystemLogs වලට සැබෑ Officer ID එක සමඟ ලොග් කිරීම
+              
                 if (rows > 0)
                 {
                     string logQuery = "INSERT INTO SystemLogs (UserID, Action, Description) VALUES (@UserID, @Action, @Description)";
@@ -455,7 +454,7 @@ namespace AgriConnect.OfficerService.Controllers
             });
         }
 
-        // 8. Quotation Reject (Database UPDATE) - Updated with status check, rows check, and dynamic officer ID
+       
         [HttpPut]
         [Route("reject-quotation/{quotationId}/{officerId}")]
         public IHttpActionResult RejectQuotation(string quotationId, string officerId)
@@ -478,7 +477,7 @@ namespace AgriConnect.OfficerService.Controllers
                     rows = cmd.ExecuteNonQuery();
                 }
 
-                // rows > 0 නම් පමණක් SystemLogs වලට සැබෑ Officer ID එක සමඟ ලොග් කිරීම
+                
                 if (rows > 0)
                 {
                     string logQuery = "INSERT INTO SystemLogs (UserID, Action, Description) VALUES (@UserID, @Action, @Description)";
