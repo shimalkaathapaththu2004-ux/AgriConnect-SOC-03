@@ -32,7 +32,7 @@ namespace AgriConnect.AdminService1.Controllers
             string dbHashedPassword = string.Empty;
             bool userExists = false;
 
-            // 1. ඩේටාබේස් එකෙන් Username එකට අදාළ Hashed Password එක ලබාගැනීම
+           
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 string query = "SELECT Password FROM Admins WHERE Username = @Username";
@@ -70,7 +70,7 @@ namespace AgriConnect.AdminService1.Controllers
 
             if (isPasswordValid)
             {
-                // පාස්වර්ඩ් එක හරි නම් JWT Token එක ජෙනරේට් කර ලබා දීම
+               
                 var tokenHandler = new JwtSecurityTokenHandler();
                 var key = Encoding.ASCII.GetBytes(ConfigurationManager.AppSettings["JwtSecret"]);
                 var tokenDescriptor = new SecurityTokenDescriptor
@@ -138,7 +138,7 @@ namespace AgriConnect.AdminService1.Controllers
             return Ok(stats);
         }
 
-        // 3. Get All Users (Farmers, Suppliers සහ Officers ලාව Database එකෙන් එකතු කර පෙන්වීම)
+      
         [HttpGet]
         [Route("users")]
         public IHttpActionResult GetAllUsers()
@@ -147,7 +147,7 @@ namespace AgriConnect.AdminService1.Controllers
 
             using (SqlConnection conn = new SqlConnection(connStr))
             {
-                // Farmers, Suppliers සහ Officers දත්ත එකතු කර query කිරීම
+                
                 string query = "SELECT FarmerID AS UserID, FullName AS Name, 'Farmer' AS Role, Status FROM Farmers " +
                                "UNION " +
                                "SELECT SupplierID AS UserID, CompanyName AS Name, 'Supplier' AS Role, Status FROM Suppliers " +
@@ -173,12 +173,11 @@ namespace AgriConnect.AdminService1.Controllers
             return Ok(userList);
         }
 
-        // 4. Update User Status (Farmers, Suppliers හෝ Officers ලාගේ Status එක Update කිරීම)
+        
         [HttpPut]
         [Route("update-status/{userId}")]
         public IHttpActionResult UpdateUserStatus(string userId, [FromBody] string newStatus)
         {
-            // Token එක පරීක්ෂා කිරීම (Admin Authorization)
             string errorMsg;
             if (!ValidateAdminToken(out errorMsg))
             {
@@ -215,9 +214,8 @@ namespace AgriConnect.AdminService1.Controllers
                 cmd.Parameters.AddWithValue("@UserID", (object)userId ?? DBNull.Value);
 
                 conn.Open();
-                int rowsAffected = cmd.ExecuteNonQuery(); // Row count එක ලබා ගැනීම
-
-                // User ID එක database එකේ නැත්නම් NotFound යැවීම
+                int rowsAffected = cmd.ExecuteNonQuery(); 
+              
                 if (rowsAffected == 0)
                 {
                     return NotFound();
@@ -231,12 +229,12 @@ namespace AgriConnect.AdminService1.Controllers
             });
         }
 
-        // 5. Delete User (Farmers, Suppliers හෝ Officers ලාව Database එකෙන් ඉවත් කිරීම)
+       
         [HttpDelete]
         [Route("delete-user/{userId}")]
         public IHttpActionResult DeleteUser(string userId)
         {
-            // Token එක පරීක්ෂා කිරීම (Admin Authorization)
+           
             string errorMsg;
             if (!ValidateAdminToken(out errorMsg))
             {
@@ -267,9 +265,9 @@ namespace AgriConnect.AdminService1.Controllers
                 cmd.Parameters.AddWithValue("@UserID", userId);
 
                 conn.Open();
-                int rowsAffected = cmd.ExecuteNonQuery(); // Row count එක ලබා ගැනීම
+                int rowsAffected = cmd.ExecuteNonQuery(); 
 
-                // User ID එක database එකේ නැත්නම් NotFound යැවීම
+                
                 if (rowsAffected == 0)
                 {
                     return NotFound();
@@ -291,7 +289,7 @@ namespace AgriConnect.AdminService1.Controllers
         [Route("logs")]
         public IHttpActionResult GetSystemLogs()
         {
-            // Token එක පරීක්ෂා කිරීම (Admin Authorization)
+            )
             string errorMsg;
             if (!ValidateAdminToken(out errorMsg))
             {
