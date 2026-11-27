@@ -5,7 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using AgriConnect.SupplierrService.Models;
-using System.Configuration; // Web.config කියවීමට
+using System.Configuration; 
 using System.Data.SqlClient;
 using BCrypt.Net;
 using System.ComponentModel.DataAnnotations;
@@ -92,7 +92,7 @@ namespace AgriConnect.SupplierrService.Controllers
             return Ok(new { success = true, data = requests });
         }
 
-        // 3. Register Supplier (BCrypt සමඟ Location සහ Category ඇතුළත් කිරීම)
+       
         [HttpPost]
         [Route("register")]
         public IHttpActionResult RegisterSupplier([FromBody] Supplier supplier)
@@ -137,7 +137,7 @@ namespace AgriConnect.SupplierrService.Controllers
                 cmd.ExecuteNonQuery();
             }
 
-            supplier.Password = null; // Security සඳහා password එක response එකෙන් ඉවත් කිරීම
+            supplier.Password = null;
             return Ok(new
             {
                 success = true,
@@ -248,7 +248,7 @@ namespace AgriConnect.SupplierrService.Controllers
             {
                 conn.Open();
 
-                // 2. Ownership & Validity Check: Request එක පවතීද? වෙනත් Supplier කෙනෙක්ට assign කරලාද?
+             
                 string checkReqQuery = "SELECT SupplierID FROM SupplyRequests WHERE RequestID = @RequestID";
                 using (SqlCommand checkReqCmd = new SqlCommand(checkReqQuery, conn))
                 {
@@ -274,7 +274,7 @@ namespace AgriConnect.SupplierrService.Controllers
                         });
                     }
                 }
-                // 2b. Officer Approval Check: 'Approved by Officer' requests වලට පමණක් Quotation ඉඩ දීම
+              
                 string checkStatusQuery = "SELECT Status FROM SupplyRequests WHERE RequestID = @RequestID";
                 using (SqlCommand checkStatusCmd = new SqlCommand(checkStatusQuery, conn))
                 {
@@ -295,7 +295,7 @@ namespace AgriConnect.SupplierrService.Controllers
                     }
                 }
 
-                // 3. Duplicate Quotation Check: එකම Request එකට දෙපාරක් Quotation දැමීම වැළැක්වීම
+                
                 string dupQuery = "SELECT COUNT(1) FROM SupplierQuotations WHERE RequestID = @RequestID AND SupplierID = @SupplierID";
                 using (SqlCommand dupCmd = new SqlCommand(dupQuery, conn))
                 {
@@ -313,7 +313,7 @@ namespace AgriConnect.SupplierrService.Controllers
                     }
                 }
 
-                // සියල්ල නිවැරදි නම් Quotation එක Save කිරීම
+              
                 string insertQuery = "INSERT INTO SupplierQuotations (QuotationID, SupplierID, RequestID, ProposedPrice, StockQuantity, DeliveryEstimate, Status) " +
                                      "VALUES (@QuotationID, @SupplierID, @RequestID, @ProposedPrice, @StockQuantity, @DeliveryEstimate, 'Pending Officer Approval')";
 
@@ -347,9 +347,7 @@ namespace AgriConnect.SupplierrService.Controllers
             });
         }
 
-        // ==========================================
-        // මෙහි පහත දැක්වෙන්නේ ඔබ ඉල්ලූ අفق Methods තුනයි
-        // ==========================================
+        
 
         // 6. Get All Quotations and Statuses for a Specific Supplier
         [HttpGet]
