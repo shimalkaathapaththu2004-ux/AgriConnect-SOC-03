@@ -5,7 +5,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
-using System.Configuration; // Web.config කියවීමට
+using System.Configuration; 
 using System.Data.SqlClient;
 
 namespace AgriConnect.FeedbackService.Controllers
@@ -24,25 +24,25 @@ namespace AgriConnect.FeedbackService.Controllers
                 return BadRequest("Invalid feedback data.");
             }
 
-            // Buyer හෝ Guest කෙනෙක් නම් UserID එකක් නැති වුණොත් Auto generate කිරීම
+           
             if (string.IsNullOrEmpty(feedback.UserID))
             {
                 feedback.UserID = "GUEST-" + Guid.NewGuid().ToString().Substring(0, 4).ToUpper();
             }
 
-            // UserRole එකක් දී නැත්නම් Default එකට "Guest" හෝ "Buyer" දීම
+           
             if (string.IsNullOrEmpty(feedback.UserRole))
             {
                 feedback.UserRole = "Guest";
             }
 
-            // ModelState validate කරන්නේ Comment සහ අනෙකුත් අත්‍යවශ්‍ය දත්ත තිබේදැයි බලන්නයි
+           
             if (string.IsNullOrEmpty(feedback.Comment) || feedback.Rating < 1 || feedback.Rating > 5)
             {
                 return BadRequest("Invalid feedback data. Please provide valid Comment and Rating (1-5).");
             }
 
-            // FeedbackID එක ස්වයංක්‍රීයව සකස් කිරීම
+            // FeedbackID 
             if (string.IsNullOrEmpty(feedback.FeedbackID))
             {
                 feedback.FeedbackID = "FB-" + Guid.NewGuid().ToString().Substring(0, 6).ToUpper();
@@ -50,7 +50,7 @@ namespace AgriConnect.FeedbackService.Controllers
 
             feedback.SubmittedAt = DateTime.Now;
 
-            // Database එකට Feedback Save කිරීම (ADO.NET)
+            // Database එ
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 string query = "INSERT INTO Feedbacks (FeedbackID, UserID, UserName, UserRole, Rating, Comment, SubmittedAt) " +
@@ -76,14 +76,14 @@ namespace AgriConnect.FeedbackService.Controllers
             });
         }
 
-        // 2. Get All Feedbacks (Database එකේ Feedbacks Table එකෙන් දත්ත ලබා ගනී)
+        // 2. Get All Feedbacks
         [HttpGet]
         [Route("all")]
         public IHttpActionResult GetAllFeedbacks()
         {
             var feedbackList = new List<Feedback>();
 
-            // Database එකෙන් Feedbacks ලබා ගැනීම (SELECT Query)
+            
             using (SqlConnection conn = new SqlConnection(connStr))
             {
                 string query = "SELECT FeedbackID, UserID, UserName, UserRole, Rating, Comment, SubmittedAt FROM Feedbacks ORDER BY SubmittedAt DESC";
