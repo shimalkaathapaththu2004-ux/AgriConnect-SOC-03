@@ -5,7 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using AgriConnect.FarmerServvice.Models;
-using System.Configuration; // Web.config කියවීමට
+using System.Configuration; 
 using System.Data.SqlClient;
 using BCrypt.Net;
 using System.Web.Http.Cors;
@@ -161,7 +161,7 @@ namespace AgriConnect.FarmerServvice.Controllers
             {
                 conn.Open();
 
-                // 1. Farmer Existence Check: වෙනත් කෙනෙකුගේ ID එකකින් හෝ නැති ID එකකින් එවීම වැළැක්වීම
+            
                 string checkFarmerQuery = "SELECT COUNT(1) FROM Farmers WHERE FarmerID = @FarmerID AND Status = 'Active'";
                 using (SqlCommand farmerCmd = new SqlCommand(checkFarmerQuery, conn))
                 {
@@ -176,7 +176,7 @@ namespace AgriConnect.FarmerServvice.Controllers
                     }
                 }
 
-                // 2. Supplier Existence Check: SupplierID එකක් දී ඇත්නම් එම Supplier සිටීදැයි බැලීම
+            
                 if (!string.IsNullOrEmpty(request.SupplierID))
                 {
                     string checkSupplierQuery = "SELECT COUNT(1) FROM Suppliers WHERE SupplierID = @SupplierID";
@@ -194,7 +194,7 @@ namespace AgriConnect.FarmerServvice.Controllers
                 {
                     request.RequestID = "R-" + Guid.NewGuid().ToString().Substring(0, 5).ToUpper();
                 }
-                request.FarmerID = farmerId; // Route එකෙන් ආපු නිවැරදි ID එක Assign කිරීම
+                request.FarmerID = farmerId; 
 
                 string query = "INSERT INTO SupplyRequests (RequestID, FarmerID, SupplierID, ItemName, RequestedQty, DeliveryLocation, PreferredDate, Status) " +
                                "VALUES (@RequestID, @FarmerID, @SupplierID, @ItemName, @RequestedQty, @DeliveryLocation, @PreferredDate, 'Pending')";
